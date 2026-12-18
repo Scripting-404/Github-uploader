@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#090d13" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<title>GitPulse Uploader v3.0 — Lucide UI + Fast Syntax Engine</title>
+<title>GitPulse Uploader v3.1 — Lucide UI + Fast Syntax Engine</title>
 <style>
   :root {
     --bg-canvas: #090d13;
@@ -265,6 +265,58 @@
   .file-row-name.dir { font-weight: 650; }
   .file-row-size { font-size: 11.2px; color: var(--text-secondary); font-family: var(--font-mono); }
 
+  
+  /* Virtual Scrolling Zero-Lag Code Viewport (VS Code style) */
+  .vcode-viewport {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background: var(--bg-canvas);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 20px;
+    contain: strict;
+    -webkit-overflow-scrolling: touch;
+  }
+  .vcode-spacer {
+    position: relative;
+    min-width: 100%;
+    width: max-content;
+  }
+  .vcode-window {
+    position: absolute;
+    left: 0;
+    top: 0;
+    min-width: 100%;
+    will-change: transform;
+  }
+  .vcode-line {
+    display: flex;
+    height: 20px;
+    line-height: 20px;
+    padding-right: 24px;
+    white-space: pre;
+    box-sizing: border-box;
+  }
+  .vcode-line:hover { background: rgba(56,139,253,0.08); }
+  .vcode-ln {
+    min-width: 52px;
+    padding: 0 10px;
+    text-align: right;
+    color: var(--text-muted);
+    user-select: none;
+    border-right: 1px solid var(--border-muted);
+    margin-right: 12px;
+    flex-shrink: 0;
+    position: sticky;
+    left: 0;
+    background: var(--bg-canvas);
+    z-index: 2;
+  }
+
   /* Syntax Highlighted Code Viewer */
   .code-viewer-wrap {
     background: var(--bg-canvas); border: 1px solid var(--border); border-radius: var(--radius-sm);
@@ -397,7 +449,7 @@
     <div class="brand" id="btnHomeBrand">
       <img class="brand-icon" alt="GitPulse Icon" src="data:image/jpeg;base64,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" />
       <div class="brand-text">
-        <div class="brand-title">GitPulse <span class="ver">v3.0</span></div>
+        <div class="brand-title">GitPulse <span class="ver">v3.1</span></div>
         <div class="brand-sub"><span class="status-dot" id="statusDot"></span><span id="statusText">Mode Demo Aktif</span></div>
       </div>
     </div>
@@ -975,7 +1027,93 @@
       return { html: `<div class="code-viewer-wrap">${parts.join("")}</div>`, lang, ms, lines: lines.length };
     }
 
-    return { detect, render };
+    
+    // Optional real Rust WASM bridge (loaded automatically in APK built by GitHub Actions)
+    let wasmExports = null;
+    async function initWasm() {
+      try {
+        const res = await fetch("./gitpulse_engine.wasm");
+        if (!res.ok) return false;
+        const { instance } = await WebAssembly.instantiate(await res.arrayBuffer());
+        wasmExports = instance.exports;
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+    initWasm();
+
+    function countLinesFast(text) {
+      if (wasmExports && wasmExports.count_lines_fast && wasmExports.alloc_buf) {
+        try {
+          const bytes = new TextEncoder().encode(text);
+          const ptr = wasmExports.alloc_buf(bytes.length);
+          new Uint8Array(wasmExports.memory.buffer, ptr, bytes.length).set(bytes);
+          const cnt = wasmExports.count_lines_fast(ptr, bytes.length);
+          wasmExports.free_buf(ptr, bytes.length);
+          return cnt;
+        } catch (e) {}
+      }
+      let n = 1;
+      for (let i = 0; i < text.length; i++) if (text.charCodeAt(i) === 10) n++;
+      return n;
+    }
+
+    // True VS Code-style Virtual Scrolling Viewport:
+    // Only mounts ~40-60 visible lines into DOM regardless of whether file is 100 or 100,000 lines!
+    function mountVirtual(container, text, filename, statsEl, badgeEl, infoLangEl) {
+      const t0 = performance.now();
+      const lang = detect(filename);
+      const lines = String(text ?? "").split("\n");
+      const total = lines.length;
+      const lineCountWasm = countLinesFast(text);
+      const ROW_H = 20;
+      const OVERSCAN = 16;
+      const cache = new Map();
+
+      container.innerHTML = `<div class="vcode-viewport" id="vcodeScroller"><div class="vcode-spacer" style="height:${total * ROW_H}px;"><div class="vcode-window" id="vcodeWindow"></div></div></div>`;
+      const scroller = container.querySelector("#vcodeScroller");
+      const win = container.querySelector("#vcodeWindow");
+
+      let rafPending = false;
+      function paint() {
+        rafPending = false;
+        const top = scroller.scrollTop;
+        const vh = scroller.clientHeight || 600;
+        const start = Math.max(0, Math.floor(top / ROW_H) - OVERSCAN);
+        const end = Math.min(total, Math.ceil((top + vh) / ROW_H) + OVERSCAN);
+        const out = new Array(end - start);
+        for (let i = start; i < end; i++) {
+          let h = cache.get(i);
+          if (h === undefined) {
+            h = highlightLine(lines[i], lang);
+            if (cache.size > 4000) cache.clear();
+            cache.set(i, h);
+          }
+          out[i - start] = `<div class="vcode-line"><span class="vcode-ln">${i + 1}</span><span>${h}</span></div>`;
+        }
+        win.style.transform = `translateY(${start * ROW_H}px)`;
+        win.innerHTML = out.join("");
+      }
+
+      scroller.addEventListener("scroll", () => {
+        if (!rafPending) {
+          rafPending = true;
+          requestAnimationFrame(paint);
+        }
+      }, { passive: true });
+
+      paint();
+      const ms = (performance.now() - t0).toFixed(2);
+      const eng = wasmExports ? "RUST-WASM" : "VSCROLL-60FPS";
+      if (badgeEl) badgeEl.textContent = lang.toUpperCase();
+      if (infoLangEl) infoLangEl.textContent = `${lang} (${eng})`;
+      if (statsEl) statsEl.textContent = `${eng} · ${lang} · ${lineCountWasm.toLocaleString()} baris · ${ms} ms`;
+      return { lang, lines: total, ms, eng };
+    }
+
+    return { detect, render, mountVirtual };
+
   })();
 
   // ===================== TEMPLATES & DEMO DATA =====================
@@ -997,7 +1135,7 @@
       name: "Github-uploader",
       full_name: "Scripting-404/Github-uploader",
       owner: { login: "Scripting-404" },
-      description: "GitPulse Uploader v3.0 — Lucide UI, Fast Syntax Highlighter (16+ bahasa), Rust core engine & Auto-Release APK.",
+      description: "GitPulse Uploader v3.1 — Lucide UI, Fast Syntax Highlighter (16+ bahasa), Rust core engine & Auto-Release APK.",
       private: false, default_branch: "main", stargazers_count: 198, forks_count: 34, language: "Rust",
       updated_at: "2026-12-18T07:52:00Z",
       html_url: "https://github.com/Scripting-404/Github-uploader",
@@ -1008,14 +1146,15 @@
         { sha: "a91c82f4e", message: "feat: v2.0 preview/raw/edit/info + auto release APK", author: "Scripting-404", date: "2026-12-18T07:40:00Z" }
       ],
       releases: [
-        { tag_name: "v3.0.0", name: "GitPulse Uploader v3.0", published_at: "2026-12-18T07:52:00Z", assets: [{ name: "GitPulse-Uploader-v3.0.0.apk", size: 4312040, browser_download_url: "#" }] }
+        { tag_name: "v3.0.0", name: "GitPulse Uploader v3.1", published_at: "2026-12-18T07:52:00Z", assets: [{ name: "GitPulse-Uploader-v3.0.0.apk", size: 4312040, browser_download_url: "#" }] }
       ],
       files: {
-        "README.md": "# GitPulse Uploader v3.0\n\nAplikasi Android modern **Full-Screen Edge-to-Edge** dengan **icon Lucide**, **Fast Syntax Highlighting Engine (16+ bahasa)**, dan **Rust Core Engine**.\n\n## Klik File Contoh di Atas:\n- `rust_engine/src/lib.rs` (Rust syntax)\n- `MainActivity.kt` (Kotlin syntax)\n- `app.py` (Python syntax)\n- `config.json` (JSON syntax)\n- `demo.html` (Live HTML preview)",
-        "rust_engine/src/lib.rs": "// Fast Rust Engine for GitPulse Uploader v3.0\npub struct RepoStats {\n    pub files: usize,\n    pub total_bytes: u64,\n}\n\npub fn summarize_paths(paths: &[&str]) -> RepoStats {\n    let count = paths.iter().filter(|p| !p.ends_with('/')).count();\n    RepoStats { files: count, total_bytes: (count as u64) * 1024 }\n}\n\npub fn sanitize_zip_path(raw: &str, strip_root: bool) -> String {\n    let clean = raw.trim_start_matches('/');\n    if strip_root {\n        clean.split_once('/').map(|(_, rest)| rest).unwrap_or(clean).to_string()\n    } else {\n        clean.to_string()\n    }\n}\n",
+        "README.md": "# GitPulse Uploader v3.1\n\nAplikasi Android modern **Full-Screen Edge-to-Edge** dengan **icon Lucide**, **Fast Syntax Highlighting Engine (16+ bahasa)**, dan **Rust Core Engine**.\n\n## Klik File Contoh di Atas:\n- `rust_engine/src/lib.rs` (Rust syntax)\n- `MainActivity.kt` (Kotlin syntax)\n- `app.py` (Python syntax)\n- `config.json` (JSON syntax)\n- `large_benchmark_10k.rs` (**10.000 baris kode Rust — tes anti-lag Virtual Scroll!**)\n- `demo.html` (Live HTML preview)",
+        "rust_engine/src/lib.rs": "// Fast Rust Engine for GitPulse Uploader v3.1\npub struct RepoStats {\n    pub files: usize,\n    pub total_bytes: u64,\n}\n\npub fn summarize_paths(paths: &[&str]) -> RepoStats {\n    let count = paths.iter().filter(|p| !p.ends_with('/')).count();\n    RepoStats { files: count, total_bytes: (count as u64) * 1024 }\n}\n\npub fn sanitize_zip_path(raw: &str, strip_root: bool) -> String {\n    let clean = raw.trim_start_matches('/');\n    if strip_root {\n        clean.split_once('/').map(|(_, rest)| rest).unwrap_or(clean).to_string()\n    } else {\n        clean.to_string()\n    }\n}\n",
         "MainActivity.kt": "package com.gitpulse.uploader\n\nimport android.os.Bundle\nimport androidx.appcompat.app.AppCompatActivity\n\nclass MainActivity : AppCompatActivity() {\n    private val version: String = \"3.0.0\"\n\n    override fun onCreate(savedInstanceState: Bundle?) {\n        super.onCreate(savedInstanceState)\n        println(\"GitPulse Uploader $version started!\")\n    }\n}\n",
         "app.py": "# Python Syntax Highlight Demo\nfrom dataclasses import dataclass\n\n@dataclass\nclass UploadTask:\n    filename: str\n    size_bytes: int\n\ndef format_size(n: int) -> str:\n    if n < 1024:\n        return f\"{n} B\"\n    return f\"{n / 1024:.1f} KB\"\n",
         "config.json": "{\n  \"app\": \"GitPulse Uploader\",\n  \"version\": \"3.0.0\",\n  \"icons\": \"lucide-inline-svg\",\n  \"syntaxEngine\": \"GitPulse-FastLexer-16+\",\n  \"rustCore\": true,\n  \"edgeToEdge\": true\n}\n",
+        "large_benchmark_10k.rs": Array.from({length: 10000}, (_, i) => i % 10 === 0 ? `// --- Section ${i / 10}: GitPulse Rust Engine Benchmark ---` : i % 10 === 1 ? `pub fn process_chunk_${i}(data: &[u8], strip_root: bool) -> usize {` : i % 10 === 2 ? `    let mut count: usize = ${i * 3};` : i % 10 === 3 ? `    let tag: &str = "gitpulse_rust_wasm_v3_1";` : i % 10 === 8 ? `    count` : i % 10 === 9 ? `}` : `    count += data.len() + ${i};`).join("\n"),
         "demo.html": "<!DOCTYPE html><html><body style='margin:0;height:100vh;display:grid;place-items:center;background:#090d13;color:#eef2f6;font-family:system-ui'><div style='text-align:center'><h1 style='color:#3fb950'>HTML Preview Live!</h1><p>Lucide Icons + Fast Syntax Engine v3.0</p></div></body></html>"
       }
     }
@@ -1264,11 +1403,7 @@
     if (fvCtx.isImage && fvCtx.imgSrc) { box.innerHTML = `<div style="display:grid;place-items:center;height:100%;padding:12px;"><img src="${esc(fvCtx.imgSrc)}" style="max-width:100%;max-height:68vh;border-radius:10px;border:1px solid var(--border);" /></div>`; return; }
     if (ext === "md") { box.innerHTML = `<div class="readme-box" style="margin:0;"><div class="markdown-body">${renderSimpleMarkdown(content)}</div></div>`; $("fvQuickStats").textContent = `Markdown · ${content.split("\n").length} baris`; return; }
     if (ext === "html" || ext === "htm") { box.innerHTML = `<iframe class="html-preview-frame" sandbox="allow-scripts" id="htmlSandboxFrame"></iframe>`; $("htmlSandboxFrame").srcdoc = content; $("fvQuickStats").textContent = `HTML Live Preview`; return; }
-    const res = GitPulseSyntax.render(content, p);
-    box.innerHTML = res.html;
-    $("fvBadge").textContent = res.lang.toUpperCase();
-    $("infoLang").textContent = res.lang;
-    $("fvQuickStats").textContent = `${res.lang} · ${res.lines} baris · ${res.ms} ms`;
+    GitPulseSyntax.mountVirtual(box, content, p, $("fvQuickStats"), $("fvBadge"), $("infoLang"));
   }
   function updateFvStats() {
     const val = $("fvEditTextarea").value, lines = val ? val.split("\n").length : 0, words = val.trim() ? val.trim().split(/\s+/).length : 0;

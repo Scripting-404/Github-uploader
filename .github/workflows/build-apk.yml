@@ -1,4 +1,4 @@
-name: Build & Release GitPulse APK v3.0
+name: Build & Release GitPulse APK v3.1 (Rust WASM)
 
 on:
   workflow_dispatch:
@@ -15,6 +15,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Install Rust WASM Target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Build Rust Engine to WebAssembly (.wasm)
+        working-directory: rust_engine
+        run: |
+          cargo build --release --target wasm32-unknown-unknown
+          cp target/wasm32-unknown-unknown/release/gitpulse_engine.wasm ../app/src/main/assets/www/gitpulse_engine.wasm
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
@@ -29,30 +40,28 @@ jobs:
       - name: Build Debug APK
         run: gradle assembleDebug --no-daemon
 
-      - name: Siapkan APK v3.0
+      - name: Siapkan APK v3.1
         run: |
           mkdir -p release
-          cp app/build/outputs/apk/debug/app-debug.apk release/GitPulse-Uploader-v3.0.${{ github.run_number }}.apk
+          cp app/build/outputs/apk/debug/app-debug.apk release/GitPulse-Uploader-v3.1.${{ github.run_number }}.apk
 
       - name: Upload APK ke Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: GitPulse-Uploader-APK-v3
-          path: release/GitPulse-Uploader-v3.0.${{ github.run_number }}.apk
+          name: GitPulse-Uploader-APK-v3.1
+          path: release/GitPulse-Uploader-v3.1.${{ github.run_number }}.apk
 
       - name: Publish ke GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.0.${{ github.run_number }}
-          name: GitPulse Uploader v3.0.${{ github.run_number }}
+          tag_name: v3.1.${{ github.run_number }}
+          name: GitPulse Uploader v3.1.${{ github.run_number }} (Rust WASM)
           body: |
-            Build otomatis APK **GitPulse Uploader v3.0** berhasil!
-            - Modern **Lucide SVG Icons** (offline, tajam di semua DPI)
-            - **Fast Single-Pass Syntax Engine** (16+ bahasa + indikator waktu render `ms`)
-            - Hardware-accelerated Android WebView + modul **`rust_engine/`**
-            - Preview / Raw / Edit / Info + Import File/Raw Link + Templates
-            - Upload ZIP dengan konfirmasi Extract vs Direct
-          files: release/GitPulse-Uploader-v3.0.${{ github.run_number }}.apk
+            Build otomatis APK **GitPulse Uploader v3.1** berhasil!
+            - **Real Rust WebAssembly Engine (`gitpulse_engine.wasm`)** terkompilasi & terbundel langsung di dalam APK
+            - **Virtual Scrolling Viewport 60 FPS** (anti-lag untuk file 10.000+ baris seperti VS Code)
+            - Modern **Lucide SVG Icons** & Syntax Highlighting 16+ bahasa
+          files: release/GitPulse-Uploader-v3.1.${{ github.run_number }}.apk
           draft: false
           prerelease: false
         env:
