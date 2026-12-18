@@ -1,12 +1,16 @@
-name: Build GitPulse APK
+name: Build & Release GitPulse APK
 
 on:
   workflow_dispatch:
   push:
     branches: [ main, master ]
+    tags: [ 'v*' ]
+
+permissions:
+  contents: write
 
 jobs:
-  build:
+  build-and-release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,8 +29,30 @@ jobs:
       - name: Build Debug APK
         run: gradle assembleDebug --no-daemon
 
-      - name: Upload APK Artifact
+      - name: Siapkan Nama File APK
+        run: |
+          mkdir -p release
+          cp app/build/outputs/apk/debug/app-debug.apk release/GitPulse-Uploader-v2.0.${{ github.run_number }}.apk
+
+      - name: Upload APK ke Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: GitPulse-Uploader-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: release/GitPulse-Uploader-v2.0.${{ github.run_number }}.apk
+
+      - name: Buat GitHub Release Otomatis
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v2.0.${{ github.run_number }}
+          name: GitPulse Uploader v2.0.${{ github.run_number }}
+          body: |
+            Build otomatis APK **GitPulse Uploader v2.0** berhasil!
+            - Preview / Raw / Edit / Info file
+            - Ambil isi dari File Lokal & Raw Link + Template Cepat
+            - Upload ZIP dengan konfirmasi Extract vs Direct
+            - Tampilan Edge-to-Edge Modern Aurora + Animasi
+          files: release/GitPulse-Uploader-v2.0.${{ github.run_number }}.apk
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
