@@ -48,7 +48,8 @@ class MainActivity : AppCompatActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
 
         webView = WebView(this).apply {
-            setBackgroundColor(Color.parseColor("#0D1117"))
+            setBackgroundColor(Color.parseColor("#090D13"))
+            setLayerType(android.view.View.LAYER_TYPE_HARDWARE, null)
             settings.apply {
                 javaScriptEnabled = true
                 domStorageEnabled = true
@@ -59,6 +60,7 @@ class MainActivity : AppCompatActivity() {
                 useWideViewPort = true
                 loadWithOverviewMode = true
                 setSupportZoom(false)
+                cacheMode = WebSettings.LOAD_DEFAULT
             }
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(

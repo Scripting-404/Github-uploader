@@ -1,4 +1,4 @@
-name: Build & Release GitPulse APK
+name: Build & Release GitPulse APK v3.0
 
 on:
   workflow_dispatch:
@@ -29,29 +29,30 @@ jobs:
       - name: Build Debug APK
         run: gradle assembleDebug --no-daemon
 
-      - name: Siapkan Nama File APK
+      - name: Siapkan APK v3.0
         run: |
           mkdir -p release
-          cp app/build/outputs/apk/debug/app-debug.apk release/GitPulse-Uploader-v2.0.${{ github.run_number }}.apk
+          cp app/build/outputs/apk/debug/app-debug.apk release/GitPulse-Uploader-v3.0.${{ github.run_number }}.apk
 
       - name: Upload APK ke Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: GitPulse-Uploader-APK
-          path: release/GitPulse-Uploader-v2.0.${{ github.run_number }}.apk
+          name: GitPulse-Uploader-APK-v3
+          path: release/GitPulse-Uploader-v3.0.${{ github.run_number }}.apk
 
-      - name: Buat GitHub Release Otomatis
+      - name: Publish ke GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.0.${{ github.run_number }}
-          name: GitPulse Uploader v2.0.${{ github.run_number }}
+          tag_name: v3.0.${{ github.run_number }}
+          name: GitPulse Uploader v3.0.${{ github.run_number }}
           body: |
-            Build otomatis APK **GitPulse Uploader v2.0** berhasil!
-            - Preview / Raw / Edit / Info file
-            - Ambil isi dari File Lokal & Raw Link + Template Cepat
+            Build otomatis APK **GitPulse Uploader v3.0** berhasil!
+            - Modern **Lucide SVG Icons** (offline, tajam di semua DPI)
+            - **Fast Single-Pass Syntax Engine** (16+ bahasa + indikator waktu render `ms`)
+            - Hardware-accelerated Android WebView + modul **`rust_engine/`**
+            - Preview / Raw / Edit / Info + Import File/Raw Link + Templates
             - Upload ZIP dengan konfirmasi Extract vs Direct
-            - Tampilan Edge-to-Edge Modern Aurora + Animasi
-          files: release/GitPulse-Uploader-v2.0.${{ github.run_number }}.apk
+          files: release/GitPulse-Uploader-v3.0.${{ github.run_number }}.apk
           draft: false
           prerelease: false
         env:

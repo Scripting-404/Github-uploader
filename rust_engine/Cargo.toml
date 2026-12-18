@@ -1,0 +1,8 @@
+[package]
+name = "gitpulse_engine"
+version = "3.0.0"
+edition = "2021"
+
+[lib]
+name = "gitpulse_engine"
+crate-type = ["cdylib", "rlib"]
